@@ -117,7 +117,7 @@
         <div class="preview-card" role="dialog" aria-modal="true" aria-labelledby="preview-name">
           <div class="preview-stage">
             <img class="preview-image" alt="" hidden />
-            <video class="preview-video" controls playsinline hidden></video>
+            <video class="preview-video" playsinline controlslist="nodownload noremoteplayback" disablepictureinpicture hidden></video>
             <pre class="preview-document" hidden></pre>
           </div>
           <p class="preview-name" id="preview-name"></p>
@@ -273,6 +273,10 @@
       const previewName = document.querySelector(".preview-name");
       const previewClose = document.querySelector(".preview-close");
 
+      [backgroundVideo, previewVideo].forEach((video) => {
+        video.addEventListener("contextmenu", (event) => event.preventDefault());
+      });
+
       const closePreview = () => {
         preview.classList.remove("is-open", "is-image-preview");
         preview.setAttribute("aria-hidden", "true");
@@ -297,17 +301,33 @@
         previewClose.focus();
       };
 
-      // The folder button remains the project entry point; its contents are now presented as a gallery.
+      const openVideoPreview = (source, name) => {
+        previewImage.hidden = true;
+        previewVideo.src = source;
+        previewVideo.hidden = false;
+        previewDocument.hidden = true;
+        previewVideo.load();
+        previewVideo.play().catch(() => {});
+        previewName.textContent = name;
+        previewName.hidden = false;
+        preview.classList.remove("is-image-preview");
+        preview.classList.add("is-open");
+        preview.setAttribute("aria-hidden", "false");
+        previewClose.focus();
+      };
+
+      // The folder button remains the project entry point; its contents are presented as a gallery.
       const openDirectory = (project) => {
         const name = project.querySelector(".project-name").textContent.trim();
         const directory = project.dataset.imageDir;
+        const video = project.dataset.videoSrc;
         const files = projectImages[name] || [];
 
         directoryTitle.textContent = `${name} / Gallery`;
         directoryPath.textContent = `~/${decodeURIComponent(directory)}`;
-        directoryCount.textContent = `${files.length} photo${files.length === 1 ? "" : "s"}`;
+        directoryCount.textContent = files.length ? `${files.length} photo${files.length === 1 ? "" : "s"}` : video ? "1 video" : "0 items";
         directoryList.replaceChildren();
-        directoryEmpty.hidden = files.length !== 0;
+        directoryEmpty.hidden = files.length !== 0 || Boolean(video);
 
         files.forEach((fileName) => {
           const row = document.createElement("button");
@@ -323,6 +343,25 @@
           });
           directoryList.append(row);
         });
+
+        if (files.length === 0 && video) {
+          const videoRow = document.createElement("button");
+          const videoName = decodeURIComponent(video.split("/").pop());
+          const thumbnail = video.replace("videos/", "videos/thumbs/").replace(/\.mp4$/i, ".jpg");
+          videoRow.className = "gallery-item gallery-video-item";
+          videoRow.type = "button";
+          videoRow.innerHTML = `
+            <span class="gallery-video-thumb" aria-hidden="true">
+              <img src="${thumbnail}" alt="" />
+              <span class="gallery-video-play">▶</span>
+            </span>
+            <span class="gallery-item-name">${videoName}</span>
+          `;
+          videoRow.addEventListener("click", () => {
+            openVideoPreview(video, videoName);
+          });
+          directoryList.append(videoRow);
+        }
 
         projectDirectory.classList.add("is-open");
         projectDirectory.setAttribute("aria-hidden", "false");
