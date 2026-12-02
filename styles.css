@@ -355,36 +355,40 @@ a {
 
   .project-menu {
     top: 47%;
-    left: 18px;
-    width: calc(100% - 36px);
-    padding: 12px;
-    transform: translateY(-39%);
+    left: 24px;
+    width: calc(100% - 48px);
+    padding: 8px;
+    transform: translateY(-42%);
   }
 
   .project-heading {
-    margin-bottom: 11px;
-    padding-bottom: 9px;
+    margin-bottom: 8px;
+    padding-bottom: 7px;
+  }
+
+  .projects {
+    gap: 5px;
   }
 
   .project-link {
-    grid-template-columns: 28px minmax(0, 1fr);
-    min-height: 72px;
-    padding: 12px 10px;
+    grid-template-columns: 26px minmax(0, 1fr);
+    min-height: 60px;
+    padding: 10px 8px;
   }
 
   .project-open-button {
-    top: 8px;
-    right: 8px;
-    max-width: 88px;
-    padding: 4px 5px;
-    font-size: 8px;
+    top: 6px;
+    right: 6px;
+    max-width: 82px;
+    padding: 3px 4px;
+    font-size: 7px;
     white-space: nowrap;
   }
 
   .project-name {
     min-width: 0;
-    padding-right: 78px;
-    font-size: clamp(1.35rem, 8vw, 2.35rem);
+    padding-right: 72px;
+    font-size: clamp(1.2rem, 7vw, 2rem);
     overflow-wrap: anywhere;
   }
 
@@ -395,8 +399,8 @@ a {
   }
 
   .project-caption {
-    top: calc(100% + 13px);
-    left: 12px;
+    top: calc(100% + 10px);
+    left: 8px;
     max-width: 85%;
     font-size: 13px;
   }
